@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Hoa Hội - Vườn Hoa Hạnh Phúc</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        garden: {
+                            cream: '#FDFBF7',
+                            mint: '#E8F5E9',
+                            leaf: '#81C784',
+                            darkleaf: '#4E7A51',
+                            pink: '#FCE4EC',
+                            rose: '#F48FB1',
+                            gold: '#FFF8E1',
+                            amber: '#FFB74D',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#E8F5E9 1.5px, transparent 1.5px), radial-gradient(#FCE4EC 1.5px, #FDFBF7 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+        /* Hiệu ứng cầu vồng cho badge UR */
+        .badge-ur {
+            background: linear-gradient(135deg, #FF5E7E, #FF9966, #FF5E7E, #D46AFF);
+            background-size: 300% 300%;
+            animation: gradientMove 4s ease infinite;
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 94, 126, 0.35);
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C8E6C9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #81C784;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-700 min-h-screen flex flex-col">
+
+    <!-- Thông báo Toast (thay thế alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header & Dashboard -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-emerald-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo & Tiêu đề -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-200 via-pink-100 to-amber-200 flex items-center justify-center shadow-inner border border-white">
+                        <span class="text-2xl">🌸</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-emerald-900 tracking-tight">Sổ Tay Hoa Hội</h1>
+                        <p class="text-xs sm:text-sm text-emerald-700/80 font-medium">Vườn Hoa Hạnh Phúc • Hỗ trợ Đấu Hội</p>
+                    </div>
+                </div>
+
+                <!-- Thống kê nhanh -->
+                <div id="dashboard-stats" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Thanh điều hướng Tab chính -->
+            <nav class="flex items-center gap-2 mt-4 overflow-x-auto pb-1 no-scrollbar">
+                <button onclick="switchTab('search')" id="tab-btn-search" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-emerald-600 text-white shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass"></i> Tra cứu Đấu Hội
+                </button>
+                <button onclick="switchTab('checklist')" id="tab-btn-checklist" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+                    <i class="fa-solid fa-list-check"></i> Tick nhanh sở hữu
+                </button>
+                <button onclick="switchTab('flowers')" id="tab-btn-flowers" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+                    <i class="fa-solid fa-spa"></i> Quản lý Hoa
+                </button>
+                <button onclick="switchTab('members')" id="tab-btn-members" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+                    <i class="fa-solid fa-users"></i> Quản lý Thành viên
+                </button>
+                <button onclick="switchTab('sync')" id="tab-btn-sync" class="tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-amber-50 text-amber-800 hover:bg-amber-100 ml-auto">
+                    <i class="fa-solid fa-share-nodes"></i> Chia sẻ / Sao lưu
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full">
+
+        <!-- TAB 1: TRA CỨU ĐẤU HỘI -->
+        <section id="tab-search" class="fade-in space-y-5">
+            <!-- Khung tìm kiếm & Bộ lọc -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-emerald-100 space-y-4">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <!-- Ô tìm kiếm -->
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400"></i>
+                        <input type="text" id="search-input" oninput="renderSearchTab()"
+                            placeholder="Tìm tên hoa hoặc tên thành viên (có dấu hoặc không dấu)..."
+                            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-slate-50 border border-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:bg-white transition-all text-sm sm:text-base">
+                        <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                    <!-- Nút chuyển chế độ xem -->
+                    <div class="flex bg-emerald-50/80 p-1 rounded-2xl border border-emerald-100 self-start md:self-auto w-full md:w-auto">
+                        <button onclick="setViewMode('flower')" id="view-mode-flower" class="flex-1 md:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-800 shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-seedling"></i> Theo Hoa
+                        </button>
+                        <button onclick="setViewMode('member')" id="view-mode-member" class="flex-1 md:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all text-emerald-700/70 hover:text-emerald-900 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-group"></i> Theo Thành viên
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lọc theo cấp độ -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Cấp độ:</span>
+                    <button onclick="setRarityFilter('ALL')" data-rarity="ALL" class="rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-800 text-white shadow-sm">
+                        Tất cả
+                    </button>
+                    <button onclick="setRarityFilter('UR')" data-rarity="UR" class="rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
+                        UR
+                    </button>
+                    <button onclick="setRarityFilter('SSR')" data-rarity="SSR" class="rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">
+                        SSR
+                    </button>
+                    <button onclick="setRarityFilter('SR')" data-rarity="SR" class="rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100">
+                        SR
+                    </button>
+                    <button onclick="setRarityFilter('R')" data-rarity="R" class="rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
+                        R
+                    </button>
+                    <button onclick="setRarityFilter('N')" data-rarity="N" class="rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200">
+                        N
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách kết quả -->
+            <div id="search-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Render bằng JS -->
+            </div>
+        </section>
+
+        <!-- TAB 2: TICK NHANH SỞ HỮU -->
+        <section id="tab-checklist" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-emerald-900">Cập nhật sở hữu nhanh</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Tick chọn để gán hoa cho thành viên. Dữ liệu tự lưu ngay lập tức.</p>
+                </div>
+                <div class="flex bg-emerald-50 p-1 rounded-2xl border border-emerald-100 self-start sm:self-auto">
+                    <button onclick="setChecklistMode('byMember')" id="chk-mode-member" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm">
+                        Chọn Thành viên
+                    </button>
+                    <button onclick="setChecklistMode('byFlower')" id="chk-mode-flower" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-700/70 hover:text-emerald-900">
+                        Chọn Hoa
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-emerald-100 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <label id="checklist-select-label" class="text-sm font-bold text-emerald-900 whitespace-nowrap">Thành viên:</label>
+                    <select id="checklist-select" onchange="renderChecklistGrid()" class="flex-grow px-4 py-2.5 rounded-2xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 font-semibold text-sm">
+                        <!-- Render bằng JS -->
+                    </select>
+                    <div id="checklist-counter" class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+
+                <div id="checklist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: QUẢN LÝ HOA -->
+        <section id="tab-flowers" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-emerald-100">
+                <h2 class="text-base font-bold text-emerald-900 mb-3">Thêm loại hoa mới</h2>
+                <form onsubmit="addFlower(event)" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="new-flower-name" required placeholder="Tên hoa (vd: Hoa Anh Đào, Mẫu Đơn...)"
+                        class="flex-grow px-4 py-2.5 rounded-2xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 text-sm">
+                    <select id="new-flower-rarity" class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 font-bold text-sm">
+                        <option value="N">N</option>
+                        <option value="R">R</option>
+                        <option value="SR" selected>SR</option>
+                        <option value="SSR">SSR</option>
+                        <option value="UR">UR</option>
+                    </select>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-plus"></i> Thêm hoa
+                    </button>
+                </form>
+            </div>
+
+            <div id="flowers-manage-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Render bằng JS -->
+            </div>
+        </section>
+
+        <!-- TAB 4: QUẢN LÝ THÀNH VIÊN -->
+        <section id="tab-members" class="hidden fade-in space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-emerald-100">
+                <h2 class="text-base font-bold text-emerald-900 mb-3">Thêm thành viên mới</h2>
+                <form onsubmit="addMember(event)" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="new-member-name" required placeholder="Tên thành viên trong hội..."
+                        class="flex-grow px-4 py-2.5 rounded-2xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 text-sm">
+                    <input type="text" id="new-member-note" placeholder="Ghi chú / Vai trò (vd: Hội phó, Onl tối...)"
+                        class="flex-grow px-4 py-2.5 rounded-2xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 text-sm">
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-user-plus"></i> Thêm
+                    </button>
+                </form>
+            </div>
+
+            <div id="members-manage-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Render bằng JS -->
+            </div>
+        </section>
+
+        <!-- TAB 5: CHIA SẺ / SAO LƯU -->
+        <section id="tab-sync" class="hidden fade-in space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-emerald-900">Xuất / Sao chép dữ liệu JSON</h2>
+                        <button onclick="copyExportJson()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Sao chép
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500">Gửi mã này vào nhóm chat để các thành viên khác dán và khôi phục kho hoa của hội.</p>
+                    <textarea id="export-textarea" rows="12" readonly class="w-full p-3.5 rounded-2xl bg-slate-50 border border-emerald-100 text-xs font-mono text-slate-700 focus:outline-none"></textarea>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-100 space-y-3">
+                    <h2 class="text-base font-bold text-amber-900">Nhập / Khôi phục dữ liệu JSON</h2>
+                    <p class="text-xs text-slate-500">Dán mã JSON đã nhận vào đây và bấm Khôi phục để cập nhật dữ liệu trên máy này.</p>
+                    <textarea id="import-textarea" rows="12" placeholder='Dán mã JSON tại đây...' class="w-full p-3.5 rounded-2xl bg-slate-50 border border-amber-200 text-xs font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-300"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <button onclick="openResetModal()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold">
+                            <i class="fa-solid fa-rotate-left"></i> Khôi phục dữ liệu mẫu
+                        </button>
+                        <button onclick="importJsonData()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+                            <i class="fa-solid fa-file-import"></i> Khôi phục dữ liệu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center text-xs text-slate-400">
+        Dữ liệu tự động lưu trên trình duyệt của bạn • Dành cho Hội game Vườn Hoa Hạnh Phúc 🌸
+    </footer>
+
+    <!-- Modal Chỉnh sửa Hoa -->
+    <div id="edit-flower-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl fade-in border border-emerald-100">
+            <h3 class="text-lg font-bold text-emerald-900 mb-4">Chỉnh sửa loại hoa</h3>
+            <input type="hidden" id="edit-flower-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Tên hoa</label>
+                    <input type="text" id="edit-flower-name" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Cấp độ hiếm</label>
+                    <select id="edit-flower-rarity" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 font-bold">
+                        <option value="N">N</option>
+                        <option value="R">R</option>
+                        <option value="SR">SR</option>
+                        <option value="SSR">SSR</option>
+                        <option value="UR">UR</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeModal('edit-flower-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+                <button onclick="saveEditFlower()" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chỉnh sửa Thành viên -->
+    <div id="edit-member-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl fade-in border border-emerald-100">
+            <h3 class="text-lg font-bold text-emerald-900 mb-4">Chỉnh sửa thành viên</h3>
+            <input type="hidden" id="edit-member-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Tên thành viên</label>
+                    <input type="text" id="edit-member-name" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Ghi chú / Vai trò</label>
+                    <input type="text" id="edit-member-note" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeModal('edit-member-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+                <button onclick="saveEditMember()" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xác nhận (Thay thế confirm()) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl fade-in border border-rose-100 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-800 mb-1">Xác nhận</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mb-5"></p>
+            <div class="flex justify-center gap-2">
+                <button onclick="closeModal('confirm-modal')" class="px-5 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Hủy</button>
+                <button id="confirm-ok-btn" class="px-5 py-2 rounded-xl text-sm font-bold bg-rose-500 text-white hover:bg-rose-600">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU MẪU & TRẠNG THÁI ỨNG DỤNG
+        // ==========================================
+        const STORAGE_KEY = 'vuon_hoa_hanh_phuc_guild_v1';
+
+        const DEFAULT_DATA = {
+            members: [
+                { id: 'm1', name: 'Asphie', note: 'Hội trưởng • Cày Đấu Hội' },
+                { id: 'm2', name: 'Minh', note: 'Hội phó • Chuyên hệ UR' },
+                { id: 'm3', name: 'Lan', note: 'Thành viên tích cực' },
+                { id: 'm4', name: 'Huy', note: 'Onl buổi tối' },
+                { id: 'm5', name: 'Thảo', note: 'Sưu tầm hoa dễ thương' }
+            ],
+            flowers: [
+                { id: 'f1', name: 'Hoa Cúc Trắng', rarity: 'N' },
+                { id: 'f2', name: 'Bồ Công Anh', rarity: 'N' },
+                { id: 'f3', name: 'Cẩm Chướng Hồng', rarity: 'R' },
+                { id: 'f4', name: 'Hoa Oải Hương', rarity: 'R' },
+                { id: 'f5', name: 'Hướng Dương Nhỏ', rarity: 'R' },
+                { id: 'f6', name: 'Hồng Phấn Cổ Điển', rarity: 'SR' },
+                { id: 'f7', name: 'Tulip Hoàng Hôn', rarity: 'SR' },
+                { id: 'f8', name: 'Cẩm Tú Cầu Xanh', rarity: 'SR' },
+                { id: 'f9', name: 'Sen Bạch Ngọc', rarity: 'SSR' },
+                { id: 'f10', name: 'Mẫu Đơn Hoàng Gia', rarity: 'SSR' },
+                { id: 'f11', name: 'Anh Đào Mùa Xuân', rarity: 'SSR' },
+                { id: 'f12', name: 'Bỉ Ngạn Tuyết Liên', rarity: 'UR' },
+                { id: 'f13', name: 'Thiên Sứ Lưu Ly', rarity: 'UR' }
+            ],
+            ownership: {
+                'm1': ['f1', 'f3', 'f4', 'f6', 'f7', 'f9', 'f10', 'f12'],
+                'm2': ['f2', 'f4', 'f6', 'f8', 'f10', 'f12', 'f13'],
+                'm3': ['f1', 'f2', 'f3', 'f5', 'f6', 'f8', 'f11'],
+                'm4': ['f3', 'f5', 'f7', 'f9', 'f11'],
+                'm5': ['f1', 'f4', 'f6', 'f7', 'f8', 'f9', 'f13']
+            }
+        };
+
+        const RARITY_ORDER = { 'UR': 5, 'SSR': 4, 'SR': 3, 'R': 2, 'N': 1 };
+
+        let appData = { members: [], flowers: [], ownership: {} };
+        let currentTab = 'search';
+        let currentViewMode = 'flower'; // 'flower' | 'member'
+        let currentRarityFilter = 'ALL';
+        let currentChecklistMode = 'byMember'; // 'byMember' | 'byFlower'
+        let confirmCallback = null;
+
+        // ==========================================
+        // TIỆN ÍCH LƯU TRỮ & ĐỊNH DẠNG
+        // ==========================================
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.members) && Array.isArray(parsed.flowers)) {
+                        appData = {
+                            members: parsed.members,
+                            flowers: parsed.flowers,
+                            ownership: parsed.ownership || {}
+                        };
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Lỗi đọc LocalStorage:', e);
+            }
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData(false);
+        }
+
+        function saveData(updateUI = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('Không thể lưu vào trình duyệt!', 'error');
+            }
+            if (updateUI) {
+                renderDashboardStats();
+                if (currentTab === 'sync') {
+                    document.getElementById('export-textarea').value = JSON.stringify(appData, null, 2);
+                }
+            }
+        }
+
+        function removeVietnameseTones(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getRarityBadge(rarity) {
+            switch (rarity) {
+                case 'UR':
+                    return `<span class="badge-ur px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide">UR</span>`;
+                case 'SSR':
+                    return `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">SSR</span>`;
+                case 'SR':
+                    return `<span class="bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">SR</span>`;
+                case 'R':
+                    return `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">R</span>`;
+                default:
+                    return `<span class="bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">N</span>`;
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-emerald-800 text-white';
+            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check';
+            toast.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2 fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // ==========================================
+        // DASHBOARD & ĐIỀU HƯỚNG TAB
+        // ==========================================
+        function renderDashboardStats() {
+            const urFlowers = appData.flowers.filter(f => f.rarity === 'UR');
+            let urOwnersCount = 0;
+            urFlowers.forEach(f => {
+                appData.members.forEach(m => {
+                    if ((appData.ownership[m.id] || []).includes(f.id)) urOwnersCount++;
+                });
+            });
+
+            document.getElementById('dashboard-stats').innerHTML = `
+                <div class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                    <i class="fa-solid fa-users mr-1"></i> ${appData.members.length} thành viên
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-pink-50 text-pink-800 border border-pink-200 font-bold">
+                    <i class="fa-solid fa-spa mr-1"></i> ${appData.flowers.length} loại hoa
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+                    ✨ ${urOwnersCount} lượt UR
+                </div>
+            `;
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            ['search', 'checklist', 'flowers', 'members', 'sync'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+                const btn = document.getElementById('tab-btn-' + t);
+                if (t === tabName) {
+                    if (t === 'sync') {
+                        btn.className = 'tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-amber-500 text-white shadow-sm ml-auto';
+                    } else {
+                        btn.className = 'tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-emerald-600 text-white shadow-sm';
+                    }
+                } else {
+                    if (t === 'sync') {
+                        btn.className = 'tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-amber-50 text-amber-800 hover:bg-amber-100 ml-auto';
+                    } else {
+                        btn.className = 'tab-btn px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 whitespace-nowrap bg-emerald-50 text-emerald-800 hover:bg-emerald-100';
+                    }
+                }
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            if (tabName === 'search') renderSearchTab();
+            if (tabName === 'checklist') renderChecklistTab();
+            if (tabName === 'flowers') renderManageFlowers();
+            if (tabName === 'members') renderManageMembers();
+            if (tabName === 'sync') {
+                document.getElementById('export-textarea').value = JSON.stringify(appData, null, 2);
+            }
+        }
+
+        // ==========================================
+        // TAB 1: TRA CỨU ĐẤU HỘI
+        // ==========================================
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            const flowerBtn = document.getElementById('view-mode-flower');
+            const memberBtn = document.getElementById('view-mode-member');
+            if (mode === 'flower') {
+                flowerBtn.className = 'flex-1 md:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-800 shadow-sm flex items-center justify-center gap-2';
+                memberBtn.className = 'flex-1 md:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all text-emerald-700/70 hover:text-emerald-900 flex items-center justify-center gap-2';
+            } else {
+                memberBtn.className = 'flex-1 md:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-800 shadow-sm flex items-center justify-center gap-2';
+                flowerBtn.className = 'flex-1 md:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition-all text-emerald-700/70 hover:text-emerald-900 flex items-center justify-center gap-2';
+            }
+            renderSearchTab();
+        }
+
+        function setRarityFilter(rarity) {
+            currentRarityFilter = rarity;
+            document.querySelectorAll('.rarity-filter-btn').forEach(btn => {
+                const r = btn.getAttribute('data-rarity');
+                if (r === rarity) {
+                    btn.className = 'rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-slate-800 text-white shadow-sm';
+                } else {
+                    const styles = {
+                        'ALL': 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200',
+                        'UR': 'bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100',
+                        'SSR': 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100',
+                        'SR': 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100',
+                        'R': 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100',
+                        'N': 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
+                    };
+                    btn.className = `rarity-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${styles[r]}`;
+                }
+            });
+            renderSearchTab();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderSearchTab();
+        }
+
+        function getOwnersOfFlower(flowerId) {
+            return appData.members.filter(m => (appData.ownership[m.id] || []).includes(flowerId));
+        }
+
+        function renderSearchTab() {
+            const rawQuery = document.getElementById('search-input').value.trim();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (rawQuery) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            const q = removeVietnameseTones(rawQuery);
+            const container = document.getElementById('search-results');
+
+            if (currentViewMode === 'flower') {
+                const sortedFlowers = [...appData.flowers]
+                    .sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0) || a.name.localeCompare(b.name, 'vi'))
+                    .filter(flower => {
+                        if (currentRarityFilter !== 'ALL' && flower.rarity !== currentRarityFilter) return false;
+                        if (!q) return true;
+                        const owners = getOwnersOfFlower(flower.id);
+                        const matchFlower = removeVietnameseTones(flower.name).includes(q) || removeVietnameseTones(flower.rarity).includes(q);
+                        const matchOwner = owners.some(m => removeVietnameseTones(m.name).includes(q));
+                        return matchFlower || matchOwner;
+                    });
+
+                if (sortedFlowers.length === 0) {
+                    container.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-10 text-center text-slate-400 border border-emerald-100">Không tìm thấy loại hoa nào phù hợp.</div>`;
+                    return;
+                }
+
+                container.innerHTML = sortedFlowers.map(flower => {
+                    const owners = getOwnersOfFlower(flower.id);
+                    const ownerChips = owners.length
+                        ? owners.map(m => `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">${escapeHtml(m.name)}</span>`).join('')
+                        : `<span class="text-xs italic text-slate-400">Chưa có ai sở hữu</span>`;
+
+                    return `
+                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 hover:border-emerald-300 transition-all flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="font-bold text-slate-800 text-base">${escapeHtml(flower.name)}</h3>
+                                        ${getRarityBadge(flower.rarity)}
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">${owners.length} thành viên có hoa này</p>
+                                </div>
+                                <button onclick="jumpToChecklistFlower('${flower.id}')" title="Cập nhật sở hữu" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${ownerChips}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                const filteredMembers = [...appData.members]
+                    .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+                    .filter(member => {
+                        const ownedIds = appData.ownership[member.id] || [];
+                        const ownedFlowers = appData.flowers.filter(f => ownedIds.includes(f.id));
+                        if (currentRarityFilter !== 'ALL') {
+                            const hasRarity = ownedFlowers.some(f => f.rarity === currentRarityFilter);
+                            if (!hasRarity) return false;
+                        }
+                        if (!q) return true;
+                        const matchMember = removeVietnameseTones(member.name).includes(q) || removeVietnameseTones(member.note).includes(q);
+                        const matchFlower = ownedFlowers.some(f => removeVietnameseTones(f.name).includes(q));
+                        return matchMember || matchFlower;
+                    });
+
+                if (filteredMembers.length === 0) {
+                    container.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-10 text-center text-slate-400 border border-emerald-100">Không tìm thấy thành viên nào phù hợp.</div>`;
+                    return;
+                }
+
+                container.innerHTML = filteredMembers.map(member => {
+                    const ownedIds = appData.ownership[member.id] || [];
+                    let flowers = appData.flowers
+                        .filter(f => ownedIds.includes(f.id))
+                        .sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0));
+
+                    if (currentRarityFilter !== 'ALL') {
+                        flowers = flowers.filter(f => f.rarity === currentRarityFilter);
+                    }
+
+                    const flowerChips = flowers.length
+                        ? flowers.map(f => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(f.name)} ${getRarityBadge(f.rarity)}</span>`).join('')
+                        : `<span class="text-xs italic text-slate-400">Chưa cập nhật hoa</span>`;
+
+                    return `
+                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 hover:border-emerald-300 transition-all flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">${escapeHtml(member.name)}</h3>
+                                    <p class="text-xs text-slate-400">${escapeHtml(member.note || 'Thành viên Hội')} • ${ownedIds.length} hoa</p>
+                                </div>
+                                <button onclick="jumpToChecklistMember('${member.id}')" title="Cập nhật hoa của thành viên" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${flowerChips}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function jumpToChecklistFlower(flowerId) {
+            currentChecklistMode = 'byFlower';
+            switchTab('checklist');
+            document.getElementById('checklist-select').value = flowerId;
+            renderChecklistGrid();
+        }
+
+        function jumpToChecklistMember(memberId) {
+            currentChecklistMode = 'byMember';
+            switchTab('checklist');
+            document.getElementById('checklist-select').value = memberId;
+            renderChecklistGrid();
+        }
+
+        // ==========================================
+        // TAB 2: TICK NHANH SỞ HỮU
+        // ==========================================
+        function setChecklistMode(mode) {
+            currentChecklistMode = mode;
+            const mBtn = document.getElementById('chk-mode-member');
+            const fBtn = document.getElementById('chk-mode-flower');
+            if (mode === 'byMember') {
+                mBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm';
+                fBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-700/70 hover:text-emerald-900';
+            } else {
+                fBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm';
+                mBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-700/70 hover:text-emerald-900';
+            }
+            renderChecklistTab();
+        }
+
+        function renderChecklistTab() {
+            const label = document.getElementById('checklist-select-label');
+            const select = document.getElementById('checklist-select');
+
+            if (currentChecklistMode === 'byMember') {
+                label.textContent = 'Thành viên:';
+                select.innerHTML = appData.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            } else {
+                label.textContent = 'Loại hoa:';
+                const sorted = [...appData.flowers].sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0));
+                select.innerHTML = sorted.map(f => `<option value="${f.id}">[${f.rarity}] ${escapeHtml(f.name)}</option>`).join('');
+            }
+            renderChecklistGrid();
+        }
+
+        function renderChecklistGrid() {
+            const select = document.getElementById('checklist-select');
+            const grid = document.getElementById('checklist-grid');
+            const counter = document.getElementById('checklist-counter');
+            const selectedId = select.value;
+
+            if (!selectedId) {
+                grid.innerHTML = `<div class="col-span-full text-center text-slate-400 py-6">Chưa có dữ liệu để hiển thị.</div>`;
+                counter.textContent = '0';
+                return;
+            }
+
+            if (currentChecklistMode === 'byMember') {
+                const owned = appData.ownership[selectedId] || [];
+                counter.textContent = `Đã sở hữu: ${owned.length}/${appData.flowers.length} hoa`;
+                const sortedFlowers = [...appData.flowers].sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0));
+
+                grid.innerHTML = sortedFlowers.map(f => {
+                    const checked = owned.includes(f.id);
+                    return `
+                        <label class="flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${checked ? 'bg-emerald-50/90 border-emerald-300 shadow-sm' : 'bg-white border-slate-200 hover:border-emerald-200'}">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMemberFlower('${selectedId}', '${f.id}')" class="w-4 h-4 accent-emerald-600 rounded">
+                                <span class="font-semibold text-sm text-slate-800">${escapeHtml(f.name)}</span>
+                            </div>
+                            ${getRarityBadge(f.rarity)}
+                        </label>
+                    `;
+                }).join('');
+            } else {
+                const owners = appData.members.filter(m => (appData.ownership[m.id] || []).includes(selectedId));
+                counter.textContent = `Số người có: ${owners.length}/${appData.members.length}`;
+
+                grid.innerHTML = appData.members.map(m => {
+                    const checked = (appData.ownership[m.id] || []).includes(selectedId);
+                    return `
+                        <label class="flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer transition-all ${checked ? 'bg-emerald-50/90 border-emerald-300 shadow-sm' : 'bg-white border-slate-200 hover:border-emerald-200'}">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMemberFlower('${m.id}', '${selectedId}')" class="w-4 h-4 accent-emerald-600 rounded">
+                                <div>
+                                    <div class="font-semibold text-sm text-slate-800">${escapeHtml(m.name)}</div>
+                                    <div class="text-[11px] text-slate-400">${escapeHtml(m.note || '')}</div>
+                                </div>
+                            </div>
+                        </label>
+                    `;
+                }).join('');
+            }
+        }
+
+        function toggleMemberFlower(memberId, flowerId) {
+            if (!appData.ownership[memberId]) appData.ownership[memberId] = [];
+            const idx = appData.ownership[memberId].indexOf(flowerId);
+            if (idx > -1) {
+                appData.ownership[memberId].splice(idx, 1);
+            } else {
+                appData.ownership[memberId].push(flowerId);
+            }
+            saveData();
+            renderChecklistGrid();
+        }
+
+        // ==========================================
+        // TAB 3: QUẢN LÝ HOA
+        // ==========================================
+        function addFlower(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-flower-name');
+            const rarityInput = document.getElementById('new-flower-rarity');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            appData.flowers.push({
+                id: 'f_' + Date.now(),
+                name,
+                rarity: rarityInput.value
+            });
+            saveData();
+            nameInput.value = '';
+            renderManageFlowers();
+            showToast('Đã thêm loại hoa mới!');
+        }
+
+        function renderManageFlowers() {
+            const list = document.getElementById('flowers-manage-list');
+            const sorted = [...appData.flowers].sort((a, b) => (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0));
+
+            list.innerHTML = sorted.map(f => {
+                const count = getOwnersOfFlower(f.id).length;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-emerald-100 flex items-center justify-between gap-3 shadow-sm">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-800 text-sm">${escapeHtml(f.name)}</span>
+                                ${getRarityBadge(f.rarity)}
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5">${count} thành viên sở hữu</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openEditFlowerModal('${f.id}')" class="p-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteFlower('${f.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openEditFlowerModal(id) {
+            const f = appData.flowers.find(item => item.id === id);
+            if (!f) return;
+            document.getElementById('edit-flower-id').value = f.id;
+            document.getElementById('edit-flower-name').value = f.name;
+            document.getElementById('edit-flower-rarity').value = f.rarity;
+            document.getElementById('edit-flower-modal').classList.remove('hidden');
+        }
+
+        function saveEditFlower() {
+            const id = document.getElementById('edit-flower-id').value;
+            const name = document.getElementById('edit-flower-name').value.trim();
+            const rarity = document.getElementById('edit-flower-rarity').value;
+            if (!name) return;
+
+            const f = appData.flowers.find(item => item.id === id);
+            if (f) {
+                f.name = name;
+                f.rarity = rarity;
+                saveData();
+                renderManageFlowers();
+                showToast('Đã cập nhật hoa!');
+            }
+            closeModal('edit-flower-modal');
+        }
+
+        function deleteFlower(id) {
+            openConfirmModal('Xóa loại hoa', 'Xóa hoa này sẽ gỡ khỏi danh sách sở hữu của mọi thành viên.', () => {
+                appData.flowers = appData.flowers.filter(f => f.id !== id);
+                Object.keys(appData.ownership).forEach(mId => {
+                    appData.ownership[mId] = (appData.ownership[mId] || []).filter(fId => fId !== id);
+                });
+                saveData();
+                renderManageFlowers();
+                showToast('Đã xóa loại hoa!');
+            });
+        }
+
+        // ==========================================
+        // TAB 4: QUẢN LÝ THÀNH VIÊN
+        // ==========================================
+        function addMember(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-member-name');
+            const noteInput = document.getElementById('new-member-note');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const id = 'm_' + Date.now();
+            appData.members.push({
+                id,
+                name,
+                note: noteInput.value.trim()
+            });
+            appData.ownership[id] = [];
+            saveData();
+            nameInput.value = '';
+            noteInput.value = '';
+            renderManageMembers();
+            showToast('Đã thêm thành viên mới!');
+        }
+
+        function renderManageMembers() {
+            const list = document.getElementById('members-manage-list');
+            list.innerHTML = appData.members.map(m => {
+                const count = (appData.ownership[m.id] || []).length;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-emerald-100 flex items-center justify-between gap-3 shadow-sm">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">${escapeHtml(m.name)}</div>
+                            <div class="text-xs text-slate-400">${escapeHtml(m.note || 'Thành viên')} • ${count} hoa</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openEditMemberModal('${m.id}')" class="p-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteMember('${m.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openEditMemberModal(id) {
+            const m = appData.members.find(item => item.id === id);
+            if (!m) return;
+            document.getElementById('edit-member-id').value = m.id;
+            document.getElementById('edit-member-name').value = m.name;
+            document.getElementById('edit-member-note').value = m.note || '';
+            document.getElementById('edit-member-modal').classList.remove('hidden');
+        }
+
+        function saveEditMember() {
+            const id = document.getElementById('edit-member-id').value;
+            const name = document.getElementById('edit-member-name').value.trim();
+            const note = document.getElementById('edit-member-note').value.trim();
+            if (!name) return;
+
+            const m = appData.members.find(item => item.id === id);
+            if (m) {
+                m.name = name;
+                m.note = note;
+                saveData();
+                renderManageMembers();
+                showToast('Đã cập nhật thành viên!');
+            }
+            closeModal('edit-member-modal');
+        }
+
+        function deleteMember(id) {
+            openConfirmModal('Xóa thành viên', 'Bạn có chắc muốn xóa thành viên này khỏi Hội?', () => {
+                appData.members = appData.members.filter(m => m.id !== id);
+                delete appData.ownership[id];
+                saveData();
+                renderManageMembers();
+                showToast('Đã xóa thành viên!');
+            });
+        }
+
+        // ==========================================
+        // TAB 5: CHIA SẺ / SAO LƯU JSON
+        // ==========================================
+        function copyExportJson() {
+            const textarea = document.getElementById('export-textarea');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('Đã sao chép mã JSON!');
+        }
+
+        function importJsonData() {
+            const raw = document.getElementById('import-textarea').value.trim();
+            if (!raw) {
+                showToast('Vui lòng dán mã JSON trước!', 'error');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed.members) || !Array.isArray(parsed.flowers)) {
+                    throw new Error('Sai cấu trúc dữ liệu');
+                }
+                appData = {
+                    members: parsed.members,
+                    flowers: parsed.flowers,
+                    ownership: parsed.ownership || {}
+                };
+                saveData();
+                document.getElementById('import-textarea').value = '';
+                showToast('Đã khôi phục dữ liệu thành công!');
+                switchTab('search');
+            } catch (e) {
+                showToast('Mã JSON không hợp lệ!', 'error');
+            }
+        }
+
+        function openResetModal() {
+            openConfirmModal('Khôi phục dữ liệu mẫu', 'Toàn bộ danh sách hiện tại sẽ được đặt lại về dữ liệu mẫu ban đầu. Tiếp tục?', () => {
+                appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                saveData();
+                showToast('Đã khôi phục dữ liệu mẫu!');
+                switchTab('search');
+            });
+        }
+
+        // ==========================================
+        // MODALS & KHỞI CHẠY
+        // ==========================================
+        function openConfirmModal(title, message, callback) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = callback;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') confirmCallback();
+            closeModal('confirm-modal');
+        });
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (id === 'confirm-modal') confirmCallback = null;
+        }
+
+        window.onload = function() {
+            loadData();
+            renderDashboardStats();
+            renderSearchTab();
+        };
+    </script>
+</body>
+</html>
